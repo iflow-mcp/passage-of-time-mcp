@@ -614,10 +614,18 @@ def format_duration(
 if __name__ == "__main__":
     import asyncio
     port = int(os.environ.get("PORT", 8000))
-    asyncio.run(
-        mcp.run_sse_async(
-            host="0.0.0.0",  # Changed from 127.0.0.1 to allow external connections
-            port=port,
-            log_level="debug"
+    
+    # Check if SSE or stdio mode
+    transport = os.environ.get("TRANSPORT", "stdio")
+    
+    if transport == "sse":
+        asyncio.run(
+            mcp.run_sse_async(
+                host="0.0.0.0",
+                port=port,
+                log_level="debug"
+            )
         )
-    )
+    else:
+        # Default to stdio
+        mcp.run()
